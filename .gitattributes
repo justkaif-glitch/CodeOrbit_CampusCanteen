@@ -1,2 +1,116 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+
+#include <stdio.h>
+
+// Function to check valid input
+int readNumber(int min, int max)
+{
+    int n;
+    char input[50], extra;
+
+    while (1)
+    {
+        if (fgets(input, sizeof(input), stdin) == NULL)
+            return -1;
+
+        if (sscanf(input, "%6d %c", &n, &extra) == 1
+            && n >= min && n <= max)
+            return n;
+
+        printf("Enter a number between %d and %d: ", min, max);
+    }
+}
+
+int main()
+{
+    char items[5][20] = {
+        "Samosa", "Sandwich", "Burger",
+        "Cold Coffee", "Tea"
+    };
+
+    int price[5] = {15, 40, 60, 50, 10};
+    int quantity[5] = {0};
+
+    int budget, choice, qty, total = 0, i;
+
+    printf("===== CAMPUS CANTEEN =====\n");
+    printf("Enter your budget (Rs.): ");
+    budget = readNumber(1, 10000);
+
+    if (budget == -1)
+        return 0;
+
+    while (1)
+    {
+        printf("\n----------- MENU -----------\n");
+
+        for (i = 0; i < 5; i++)
+        {
+            printf("%d. %-12s Rs. %d\n",
+                   i + 1, items[i], price[i]);
+        }
+
+        printf("6. Checkout\n");
+        printf("7. Cancel order\n");
+        printf("Current total: Rs. %d\n", total);
+
+        printf("Enter your choice: ");
+        choice = readNumber(1, 7);
+
+        if (choice == -1 || choice == 7)
+        {
+            printf("Order cancelled.\n");
+            return 0;
+        }
+
+        if (choice == 6)
+            break;
+
+        printf("Enter quantity: ");
+        qty = readNumber(1, 20);
+
+        if (qty == -1)
+            return 0;
+
+        // Store quantity and update the bill
+        quantity[choice - 1] += qty;
+        total += price[choice - 1] * qty;
+
+        printf("Item added successfully.\n");
+
+        if (total > budget)
+        {
+            printf("Warning: You are over your budget!\n");
+        }
+    }
+
+    // Print the final bill
+    printf("\n=========== BILL ===========\n");
+    printf("%-14s %5s %8s\n", "Item", "Qty", "Amount");
+
+    for (i = 0; i < 5; i++)
+    {
+        if (quantity[i] > 0)
+        {
+            printf("%-14s %5d %8d\n",
+                   items[i], quantity[i],
+                   price[i] * quantity[i]);
+        }
+    }
+
+    printf("----------------------------\n");
+    printf("Total bill : Rs. %d\n", total);
+    printf("Your budget: Rs. %d\n", budget);
+
+    if (total <= budget)
+    {
+        printf("Money left : Rs. %d\n", budget - total);
+    }
+    else
+    {
+        printf("Over budget: Rs. %d\n", total - budget);
+    }
+
+    printf("Thank you for visiting!\n");
+
+    return 0;
+}
